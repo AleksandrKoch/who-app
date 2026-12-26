@@ -98,7 +98,7 @@ async function model(me, ...first) {
   const len = Voice.ctx ? await Voice.load(now.phrase).then(s => s.duration * 1000).catch(() => 1000) : 1000;
   if (screen !== me) return;
   a.classList.add('lit'); b.classList.remove('lit');
-  lit.push(setTimeout(() => { a.classList.remove('lit'); b.classList.add('lit'); }, len * .42), setTimeout(() => b.classList.remove('lit'), len + 200));
+  lit.push(setTimeout(() => { a.classList.remove('lit'); b.classList.add('lit'); }, Math.min(len * .42, 480)), setTimeout(() => b.classList.remove('lit'), len + 200));
   await Voice.play(now.phrase, 800, now.full);
   ready(me);
 }
@@ -152,7 +152,7 @@ function next() {
   if (at_ + 1 < plan[step].length) return open(step, at_ + 1);
   const s = STEPS[STEPS.indexOf(step) + 1];
   if (s) return open(s, 0);
-  store.lesson = (store.lesson + 1) % 42; save();
+  store.lesson = (store.lesson + 1) % (ACTS.length * 2); save();
   show('more');
   $('stage').innerHTML = `<button class="big go" data-do="begin">${ICON.play}<span>Play more</span></button><button class="big halt" data-do="bye">${ICON.stop}<span>Stop</span></button>`;
   Voice.play('Great job');

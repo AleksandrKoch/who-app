@@ -12,8 +12,8 @@ const dog = (x, y, s, { legs = STAND, at: [hx, hy, turn] = [52, -40, 0], tail = 
   G('s-tail', limb(tail, DOG, 9)) + legs.map((d, i) => G('s-paw' + i, paw(d, i < 2 ? DOG2 : DOG))).join('') + shape(BODY, DOG)
   + G(nod, limb(`M32-6L${hx - 6} ${hy + 8}`, DOG, 26) + `<path d="${BODY}" fill="${DOG}" stroke="none" transform="scale(.94)"/>`
     + line(`M${hx - 18} ${hy + 12}L${hx + 2} ${hy + 24}`, '#ef3e36', 8) + dogHead(hx, hy, turn, face)));
-const sittingDog = (x, y, s) => at(x, y, s, G('s-tail', limb('M-30 46Q-58 52-64 28', DOG, 9)) + shape('M-36 54C-46 8-10-30 14-38C36-34 40 10 34 54z', DOG)
-  + oval(-12, 38, 26, 19, DOG) + paw('M24 4L26 50', DOG) + oval(-2, 54, 15, 6, MUZZLE) + line('M4-28L36-22', '#ef3e36', 8) + dogHead(20, -54));
+const sittingDog = (x, y, s, face = {}, extra = '') => at(x, y, s, G('s-tail', limb('M-30 46Q-58 52-64 28', DOG, 9)) + shape('M-36 54C-46 8-10-30 14-38C36-34 40 10 34 54z', DOG)
+  + oval(-12, 38, 26, 19, DOG) + paw('M24 4L26 50', DOG) + oval(-2, 54, 15, 6, MUZZLE) + line('M4-28L36-22', '#ef3e36', 8) + dogHead(20, -54, 0, face) + extra);
 
 /* 320 x 240, the ground at y = 214 */
 const inside = `<path d="M0 0H320V240H0z" fill="#fff4df" stroke="none"/><path d="M0 192H320V240H0z" fill="#ecd0a4" stroke="none"/>`;
@@ -24,6 +24,13 @@ const shadow = G('s-shadow', oval(160, 218, 56, 9, '#5fb84f', 'stroke="none"'));
 const zzz = (x, y) => G('s-zzz', at(x, y, 1, line('M0 26H16L0 44H16M26-4H46L26 18H46', '#4263eb', 6)));
 const night = box(226, 20, 66, 66, 6, '#364fc7') + shape('M262 34A19 19 0 10280 62A22 22 0 01262 34z', '#ffd23f');
 const bowl = (x, y, c, food) => food + shape(`M${x - 32} ${y}H${x + 32}Q${x + 28} ${y + 24} ${x + 16} ${y + 24}H${x - 16}Q${x - 28} ${y + 24} ${x - 32} ${y}z`, c);
+
+const bath = `<path d="M0 0H320V240H0z" fill="#e3fafc" stroke="none"/><path d="M0 64H320M0 128H320M64 0V200M128 0V200M192 0V200M256 0V200" stroke="#c5eff3" stroke-width="3"/><path d="M0 196H320V240H0z" fill="#a5d8e6" stroke="none"/>`;
+const foam = (x, y, s = 1) => at(x, y, s, [[-16, 4, 11], [16, 4, 11], [0, 5, 12], [-8, -7, 11], [9, -8, 11]].map(([a, b, c]) => oval(a, b, c, c, '#fff', 'stroke-width="3.5"')).join(''));
+const shower = x => line(`M288 200V12H${x}`, INK, 12) + line(`M288 200V12H${x}`, '#ced4da', 5) + shape(`M${x - 16} 12H${x + 16}L${x + 32} 30H${x - 32}z`, '#ced4da');
+const rain = (x, to) => G('s-rain', line([-52, -27, 27, 52].map(d => [44, 74, 104].filter(y => y < to).map(y => `M${x + d} ${y}v12`).join('')).join(''), '#339af0', 6));
+
+const sneaker = (x, y, s) => at(x, y, s, shape('M-17-16H9Q14 0 32 4Q46 8 45 22H-17z', '#e64980') + box(-20, 18, 68, 10, 5, '#fff') + line('M12-4L20-10M20 1L27-6', '#fff', 4));
 
 const LOOK = { boy: { cut: 'boy' }, dad: { cut: 'dad', hair: '#4a3527', shirt: '#2f9e44', pants: '#7a5c3e' } };
 const tall = { boy: 1.06, dad: 1.3 };
@@ -55,6 +62,23 @@ const PEOPLE = {
       + person(98, 206 - 112 * s, s, { ...LOOK[who], legs: ['M-10 82L-40 92L-20 108', 'M10 82L40 92L20 108'], arms: ['M-18 46L-36 72', `M18 46L${who === 'dad' ? '56 76' : '62 78'}`], over: true })
       + line('M120 226H312', '#8a5230', 5) + G('s-toy', at(152, 178, .5, ENGINE));
   },
+  shower: who => {      // behind a curtain, only the head is seen
+    const s = who === 'dad' ? 1.42 : 1.2, y = 106;
+    return bath + shower(160) + head(160, y, s, { ...LOOK[who], eyes: 'shut' }) + foam(160, y - 31 * s, s) + G('s-rub', limb(`M${160 + 46 * s} 170L${160 + 47 * s} ${y + 6}L${160 + 24 * s} ${y - 27 * s}`, SKIN, 15))
+      + rain(160, 120) + shape('M48 146H272V244H48z', '#ffd43b') + line('M84 148V240M122 148V240M160 148V240M198 148V240M236 148V240', '#f59f00', 4) + line('M36 146H284', INK, 9);
+  },
+  wash: who => {
+    const s = who === 'dad' ? 1.6 : 1.4, y = 84, arm = k => limb(`M${160 + k * 19 * s} ${y + 46 * s}L${160 + k * 46 * s} ${y + 50 * s}L${160 + k * 24 * s} ${y + 16 * s}`, SKIN, 17, LOOK[who].shirt || SHIRT);
+    return bath + person(160, y, s, { ...LOOK[who], eyes: 'shut', arms: [] }) + foam(160 - 19 * s, y + 13 * s, .55 * s) + foam(160 + 19 * s, y + 13 * s, .55 * s) + G('s-rub', arm(-1) + arm(1))
+      + G('s-drops', line(`M${160 - 42 * s} ${y - 6}l-9-8M${160 + 42 * s} ${y - 6}l9-8M${160 - 44 * s} ${y + 18}h-11M${160 + 44 * s} ${y + 18}h11`, '#339af0', 7))
+      + line('M250 206V178Q250 164 236 164H224V172', INK, 15) + line('M250 206V178Q250 164 236 164H224V172', '#ced4da', 7) + line('M224 180V204', '#339af0', 8) + shape('M58 202H266Q260 246 220 246H104Q64 246 58 202z', '#fff');
+  },
+  shoes: who => {
+    const s = who === 'dad' ? 1.16 : .98, x = 112, y = 208 - 120 * s, fx = x + 62 * s, fy = y + 86 * s;
+    return inside + box(54, y + 86 * s, 124, 212 - y - 86 * s, 6, '#a9683a') + person(x, y, s, { ...LOOK[who], legs: [SIT[0]], arms: [] }) + sneaker(x - 18 * s, y + 112 * s, .62 * s)
+      + limb(`M${x + 10 * s} ${y + 82 * s}L${x + 42 * s} ${y + 70 * s}L${fx} ${fy}`, LOOK[who].pants || PANTS, 15 * s) + limb(`M${fx} ${fy + 2}L${fx + 14 * s} ${fy + 12 * s}`, '#fff', 14 * s)
+      + G('s-shoe', sneaker(fx + 2, fy + 4, 1.15 * s)) + G('s-reach', limb(`M${x + 14 * s} ${y + 45 * s}L${x + 52 * s} ${y + 54 * s}L${fx + 14 * s} ${fy - 8}`, SKIN, 12 * s, LOOK[who].shirt || SHIRT));
+  },
   sit: who => {
     const s = who === 'dad' ? 1.14 : .94;
     return inside + at(38, -10, 1.22, couch(8, 184) + G('s-sit', person(100, 142 - 84 * s, s, { ...LOOK[who], legs: SIT, arms: ['M-18 46L-30 66L-14 82', 'M18 46L30 66L14 82'], over: true })));
@@ -67,6 +91,11 @@ const ANIMAL = {
   drink: () => inside + bowl(262, 188, '#fff', oval(262, 187, 30, 9, '#4dabf7')) + G('s-drops', line('M240 168l-6-10M284 170l6-12M262 160v-10', '#4dabf7', 7)) + dog(128, 146, 1.24, { at: [64, -4, 22], nod: 's-lap', tongue: true }),
   sleep: () => inside + night + oval(158, 204, 132, 24, '#748ffc') + G('s-breathe', dog(140, 164, 1.24, { legs: ['M-20 16L6 22', 'M20 14L66 24'], at: [58, 0, 8], tail: 'M-42 6Q-70 14-54 28', shut: true })) + zzz(168, 58),
   play: () => outside + dog(120, 146, 1.24, { legs: ['M-22 12L-20 50', 'M22 12L50 36', 'M-34 10L-36 52', 'M34 10L64 26'], tongue: true }) + G('s-ball', oval(268, 194, 22, 22, '#ffd23f') + line('M248 188Q268 200 288 188M262 173Q276 194 266 215', '#ef3e36', 5)),
+  shower: () => bath + shower(150) + dog(140, 134, 1.2, { shut: true }) + foam(112, 104, 1.1) + foam(152, 104, 1.1) + foam(192, 58, .8) + rain(150, 80)
+    + shape('M34 164H270Q266 226 236 226H68Q38 226 34 164z', '#fff') + line('M26 164H278', INK, 9) + foam(66, 158, .9) + foam(236, 158, .9),
+  wash: () => bath + oval(150, 214, 100, 12, '#4fd1c5') + bowl(268, 188, '#4dabf7', foam(268, 182, 1.2))
+    + sittingDog(150, 140, 1.24, { shut: true }, foam(36, -40, .75) + G('s-rub', paw('M26 8L58-6L46-32', DOG))) + G('s-drops', line('M226 58l9-9M232 80h12M178 34v-11', '#339af0', 7)),
+  shoes: () => inside + oval(140, 214, 100, 12, '#4fd1c5') + sittingDog(134, 140, 1.24, {}, sneaker(26, 40, .62) + limb('M26 6L62 4', DOG, 13) + G('s-shoe', sneaker(64, -2, .8))),
   sit: () => inside + oval(156, 214, 100, 12, '#4fd1c5') + G('s-sit', sittingDog(156, 140, 1.24)),
 };
 
@@ -91,7 +120,7 @@ const HEROES = {
   train: { name: 'Train', the: 'the train', icon: at(8, 14, .72, ENGINE), acts: machine(train, rail, 140, 96, true) },
   car: { name: 'Car', the: 'the car', icon: at(44, 26, .5, car), acts: machine(car, road, 140, 96) },
 };
-const VERBS = { jump: 'jumping', eat: 'eating', run: 'running', sleep: 'sleeping', play: 'playing', drink: 'drinking', sit: 'sitting', go: 'going', stop: 'stopping' };
+const VERBS = { jump: 'jumping', eat: 'eating', run: 'running', sleep: 'sleeping', play: 'playing', drink: 'drinking', sit: 'sitting', shower: 'taking a shower', wash: 'washing his face', shoes: 'putting on shoes', go: 'going', stop: 'stopping' };
 
 const svg = (art, w = 320, h = 240, cls = '') => `<svg class="${cls}" viewBox="0 0 ${w} ${h}" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg>`;
 const up = t => t[0].toUpperCase() + t.slice(1);
@@ -99,13 +128,14 @@ const scene = id => {
   const [who, verb] = id.split('-'), h = HEROES[who], v = VERBS[verb], machine = verb === 'go' || verb === 'stop';
   return { id, who, verb, name: h.name, act: up(v), phrase: `${h.name} ${v}`, full: `${up(h.the)} is ${v}`, ask: `What is ${h.the} doing?`, find: `${machine ? 'What' : 'Who'} is ${v}?`, draw: () => svg(h.acts[verb](who), 320, 240, 'scene') };
 };
-const LIVING = ['dog', 'boy', 'dad'], ACTS = ['jump', 'eat', 'run', 'sleep', 'play', 'drink', 'sit'];
+const LIVING = ['dog', 'boy', 'dad'], ACTS = ['jump', 'wash', 'eat', 'shoes', 'sleep', 'shower', 'play', 'drink', 'sit', 'run'];
 const ALL = [...LIVING.flatMap(w => ACTS.map(v => w + '-' + v)), 'train-go', 'train-stop', 'car-go', 'car-stop'];
 
 /* One lesson has three verbs of living heroes. Look, find and say show the same verbs, each time with another hero, so the child
-   meets the verb itself and not one picture of it (matrix training). After 7 lessons every hero has done everything. */
+   meets the verb itself and not one picture of it (matrix training). In 10 lessons every verb comes three times;
+   in this order of ACTS shower and wash never meet in one lesson: they look alike. */
 const lesson = n => {
-  const verbs = [0, 1, 3].map(k => ACTS[(n + k) % 7]), turn = t => verbs.map((v, i) => LIVING[(i + t + n) % 3] + '-' + v);
+  const verbs = [0, 1, 3].map(k => ACTS[(n + k) % ACTS.length]), turn = t => verbs.map((v, i) => LIVING[(i + t + n) % 3] + '-' + v);
   const [a, b, c] = n % 2 ? ['car-stop', 'train-stop', 'car-go'] : ['train-go', 'car-go', 'train-stop'];
   return { look: [...turn(0), a], find: [...turn(1), b], say: [...turn(2), c] };
 };

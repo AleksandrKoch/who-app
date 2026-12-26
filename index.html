@@ -12,7 +12,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="app.css?v=b61b07b">
+  <link rel="stylesheet" href="app.css?v=6c631e8">
 </head>
 <body>
   <header>
@@ -25,7 +25,7 @@
   <script>
     /* publish.sh puts the version here and into sw.js, which keeps the whole app on the device. A newer version is loaded in the
        background and begins only on the first screen or after ten quiet minutes, never during a lesson. */
-    const VERSION = 'b61b07b';
+    const VERSION = '6c631e8';
     let lastTouch = 0, kept = null, fresh = false;
     const quiet = () => Date.now() - lastTouch > (document.body.dataset.at === 'start' ? 5000 : 600000);
     function showKept() { document.documentElement.classList.toggle('kept', !!kept?.active); }
@@ -49,8 +49,8 @@
     update(); setInterval(update, 300000);
     for (const [on, t] of [[document, 'visibilitychange'], [window, 'online']]) on.addEventListener(t, update);
   </script>
-  <script src="draw.js?v=b61b07b"></script>
-  <script src="scenes.js?v=b61b07b"></script>
-  <script src="app.js?v=b61b07b"></script>
+  <script src="draw.js?v=6c631e8"></script>
+  <script src="scenes.js?v=6c631e8"></script>
+  <script src="app.js?v=6c631e8"></script>
 </body>
 </html>

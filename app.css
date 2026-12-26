@@ -87,6 +87,10 @@ h1 { margin: 0; font-size: clamp(44px, 8vw, 72px); }
 .scene .s-lap { animation: nod2 .7s ease-in-out infinite; transform-origin: 32px -6px; } @keyframes nod2 { 50% { transform: rotate(-5deg); } }
 .s-lap .s-tongue { animation: tongue .7s ease-in-out infinite !important; transform-origin: 26px 14px; } @keyframes tongue { 50% { transform: scaleY(.45); } }
 .scene .s-drops { animation: drops .7s ease-in-out infinite; } @keyframes drops { 0% { transform: translateY(10px); opacity: 0; } 50% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.scene .s-shoe { animation: shoe 3s ease-in-out infinite; } @keyframes shoe { 0%, 10% { transform: translate(26px, 14px); } 45%, 90% { transform: none; } }
+.scene .s-reach { animation: reach 3s ease-in-out infinite; } @keyframes reach { 0%, 10% { transform: translate(7px, 5px); } 45%, 90% { transform: none; } }
+.scene .s-rub { animation: rub .8s ease-in-out infinite; } @keyframes rub { 50% { transform: translateY(-9px); } }
+.scene .s-rain { animation: rain .8s linear infinite; } @keyframes rain { 0% { transform: translateY(-12px); } 100% { transform: translateY(18px); } }
 .scene .s-ball { animation: ball 1.4s infinite; } @keyframes ball { 0%, 100% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 50% { transform: translateY(-120px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } }
 .scene .s-wheel { animation: wheel 1s linear infinite; } @keyframes wheel { to { transform: rotate(360deg); } }
 .scene .s-go { animation: go .35s ease-in-out infinite; } @keyframes go { 50% { transform: translateY(-2px); } }
