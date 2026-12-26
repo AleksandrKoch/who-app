@@ -1,0 +1,96 @@
+@font-face { font-family: Fredoka; font-weight: 300 700; font-display: swap; src: url(lib/fredoka.woff2) format('woff2'); }
+:root { color-scheme: light; --ink: #22223b; --green: #2f9e44; }
+* { box-sizing: border-box; min-width: 0; min-height: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: #efeafc; color: var(--ink); overflow: hidden; touch-action: none; overscroll-behavior: none;
+  font: 600 22px/1.1 Fredoka, ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: none; }
+button * { pointer-events: none; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+svg { display: block; }
+
+header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+#home, #next { width: 92px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: #ddd3f7; }
+#home svg { width: 34px; } #next svg { width: 48px; }
+#next { background: var(--green); color: #fff; visibility: hidden; width: 130px; }
+.ready #next { visibility: visible; animation: come .4s; }
+@keyframes come { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } }
+#steps { display: flex; gap: 10px; }
+#steps button { background: none; width: 84px; height: 64px; border-radius: 18px; display: grid; justify-items: center; align-content: center; gap: 6px; color: #5b5478; }
+#steps svg { width: 30px; }
+#steps [aria-current] { background: #fff; color: var(--ink); }
+#steps i { display: flex; gap: 5px; } #steps b { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; } #steps b.full { background: currentColor; }
+[data-at="start"] header, [data-at="more"] header { visibility: hidden; }
+
+#stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.scene { width: 100%; height: 100%; border-radius: 22px; }
+.picture { position: relative; padding: 0; background: none; border-radius: 28px; border: 6px solid #fff; overflow: hidden; }
+#stage > .picture { flex: 0 1 auto; aspect-ratio: 4/3; width: min(100%, calc((100vh - 230px) * 1.333)); }
+.picture > span { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: #fff; border-radius: 14px; padding: 7px 16px; white-space: nowrap; }
+.picture > span:empty { display: none; }
+.pair { flex: 1; width: 100%; display: grid; gap: 18px; grid-template-columns: 1fr 1fr; align-items: center; }
+.pair .picture { aspect-ratio: 4/3; width: 100%; max-height: 100%; margin: auto; }
+@media (orientation: portrait) { .pair { grid-template: 1fr 1fr / 1fr; } .pair .picture { width: min(100%, calc((100vh - 230px) * .64)); } }
+.picture.held { transform: scale(.985); }
+.found { border-color: var(--green); }
+.glow { animation: glow 1.2s ease-in-out infinite; }
+@keyframes glow { 50% { border-color: #ffb300; box-shadow: 0 0 0 9px #ffd23f; } }
+
+.strip { display: flex; gap: 14px; align-items: stretch; justify-content: center; height: 92px; flex: none; }
+.chip, .ask { display: flex; align-items: center; gap: 12px; padding: 6px 28px; background: #fff; border-radius: 24px; border: 5px solid #fff; font-size: clamp(24px, 4.4vw, 42px); }
+.chip svg { height: 100%; aspect-ratio: 1; }
+.act { background: #ddf6d8; border-color: #ddf6d8; }
+.chip.lit { border-color: #ffb300; background: #fff3c4; }
+.ask svg { width: 40px; color: #5b5478; }
+#star { width: 92px; border-radius: 24px; background: #ddd3f7; display: grid; place-items: center; }
+#star svg { width: 52px; } #star:disabled { background: #fff; animation: come .5s; }
+/* Your turn: the question bubble breathes softly while the voice is silent. */
+.listening .ask { border-color: #7c5cd6; animation: breathe 2s ease-in-out infinite; }
+@keyframes breathe { 50% { border-color: #cbbdf2; } }
+
+[data-at="start"] #stage { gap: 16px; }
+#cover { height: 46vh; aspect-ratio: 4/3; max-width: 100%; border: 6px solid #fff; border-radius: 28px; }
+h1 { margin: 0; font-size: clamp(44px, 8vw, 72px); }
+#stage p { margin: 0; min-height: 22px; font-size: 17px; font-weight: 500; }
+.big { display: grid; place-items: center; align-content: center; gap: 8px; border-radius: 34px; padding: 14px 54px; color: #fff; font-size: 34px; }
+.big svg { width: 68px; } .go { background: var(--green); } .halt { background: #d6336c; }
+[data-at="more"] #stage { flex-direction: row; gap: 5vw; } [data-at="more"] .big { width: min(40vw, 300px); height: 240px; padding: 0; } [data-at="more"] .big svg { width: 100px; }
+#kept { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: 2px; font-size: 11px; line-height: 14px; color: #5b5478; display: none; }
+.kept [data-at="start"] #kept { display: block; }
+#all { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; height: 100%; overflow: auto; font-size: 14px; text-align: center; touch-action: auto; }
+
+/* The verb is in the movement, so a scene moves as long as it is seen, but calmly. */
+.scene [class^="s-"], .scene [class^="a-"] { animation: 1.6s ease-in-out infinite; }
+.scene .s-scroll { animation: scroll 5s linear infinite; } .scene .s-scroll.near { animation-duration: 2.4s; }
+@keyframes scroll { to { transform: translateX(-320px); } }
+.scene .s-bob { animation: bob .6s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-9px); } }
+.s-bob .a-leg0, .s-bob .a-leg1 { animation: swing .6s ease-in-out infinite !important; transform-origin: -8px 84px; } .s-bob .a-leg1 { transform-origin: 8px 84px; animation-direction: reverse !important; }
+@keyframes swing { 50% { transform: rotate(-44deg); } }
+.s-bob .s-paw0, .s-bob .s-paw2 { animation: hind .6s ease-in-out infinite !important; transform-origin: -30px 10px; } .s-bob .s-paw1, .s-bob .s-paw3 { animation: fore .6s ease-in-out infinite !important; transform-origin: 32px 10px; }
+@keyframes hind { 50% { transform: rotate(-62deg); } } @keyframes fore { 50% { transform: rotate(62deg); } }
+.scene .s-jump { animation: jump 1.3s infinite; } @keyframes jump { 0%, 100% { transform: translateY(6px); animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 50% { transform: translateY(-34px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } }
+.scene .s-shadow { animation: shadow 1.3s ease-in-out infinite; transform-origin: 160px 218px; } @keyframes shadow { 50% { transform: scaleX(.55); } }
+.scene .s-spoon { animation: spoon 2.4s ease-in-out infinite; } @keyframes spoon { 0%, 25%, 100% { transform: none; } 55%, 70% { transform: rotate(-50deg); } }
+.scene .s-level { animation: level 4.5s linear infinite; } @keyframes level { 0%, 8% { transform: none; } 82%, 96% { transform: scaleY(.08); } }
+.scene .s-breathe { animation: puff 3s ease-in-out infinite; transform-origin: 140px 200px; } @keyframes puff { 50% { transform: scaleY(1.05); } }
+.scene .s-zzz { animation: zzz 3s ease-in-out infinite; } @keyframes zzz { 0% { transform: translateY(22px); opacity: 0; } 50%, 80% { transform: none; opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+.scene .s-toy { animation: toy 2.6s ease-in-out infinite; } @keyframes toy { 50% { transform: translateX(48px); } }
+.scene .s-sit { animation: sit 4s ease-out infinite; } @keyframes sit { 0% { transform: translateY(-26px); } 16%, 92% { transform: none; } }
+.scene .s-tail { animation: tail .5s ease-in-out infinite; transform-origin: -42px -8px; } @keyframes tail { 50% { transform: rotate(16deg); } }
+.s-breathe .s-tail { animation: none !important; }
+.scene .s-nod { animation: nod 1s ease-in-out infinite; transform-origin: 32px -6px; } @keyframes nod { 50% { transform: rotate(-14deg); } }
+.scene .s-lap { animation: nod2 .7s ease-in-out infinite; transform-origin: 32px -6px; } @keyframes nod2 { 50% { transform: rotate(-5deg); } }
+.s-lap .s-tongue { animation: tongue .7s ease-in-out infinite !important; transform-origin: 26px 14px; } @keyframes tongue { 50% { transform: scaleY(.45); } }
+.scene .s-drops { animation: drops .7s ease-in-out infinite; } @keyframes drops { 0% { transform: translateY(10px); opacity: 0; } 50% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.scene .s-ball { animation: ball 1.4s infinite; } @keyframes ball { 0%, 100% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 50% { transform: translateY(-120px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } }
+.scene .s-wheel { animation: wheel 1s linear infinite; } @keyframes wheel { to { transform: rotate(360deg); } }
+.scene .s-go { animation: go .35s ease-in-out infinite; } @keyframes go { 50% { transform: translateY(-2px); } }
+.scene .s-smoke { animation: smoke 1.8s linear infinite; } .scene .s-smoke.late { animation-delay: -.9s; } @keyframes smoke { 0% { transform: translate(0, 4px) scale(.5); opacity: 1; } 100% { transform: translate(-90px, -60px) scale(2); opacity: 0; } }
+.scene .s-stop { animation: arrive 6s infinite; } @keyframes arrive { 0% { transform: translateX(-280px); opacity: 1; animation-timing-function: cubic-bezier(.2, .5, .3, 1); } 40%, 92% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.s-stop .s-wheel { animation: brake 6s infinite !important; } @keyframes brake { 0% { transform: rotate(-900deg); animation-timing-function: cubic-bezier(.2, .5, .3, 1); } 40%, 100% { transform: none; } }
+.scene .s-lamp { animation: lamp 1.2s ease-in-out infinite; } @keyframes lamp { 50% { opacity: .65; } }

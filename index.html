@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Who?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#efeafc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Who?">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="app.css?v=b61b07b">
+</head>
+<body>
+  <header>
+    <button id="home" data-do="home" aria-label="Home"></button>
+    <nav id="steps"></nav>
+    <button id="next" data-do="next" aria-label="Next"></button>
+  </header>
+  <main id="stage"></main>
+  <div id="kept">Works without internet</div>
+  <script>
+    /* publish.sh puts the version here and into sw.js, which keeps the whole app on the device. A newer version is loaded in the
+       background and begins only on the first screen or after ten quiet minutes, never during a lesson. */
+    const VERSION = 'b61b07b';
+    let lastTouch = 0, kept = null, fresh = false;
+    const quiet = () => Date.now() - lastTouch > (document.body.dataset.at === 'start' ? 5000 : 600000);
+    function showKept() { document.documentElement.classList.toggle('kept', !!kept?.active); }
+    async function update() {
+      const worker = navigator.serviceWorker;
+      if (VERSION === 'dev' || !worker || document.hidden) return;
+      try {
+        if (fresh) { if (quiet()) location.reload(); return; }
+        if (!kept) {
+          let had = !!worker.controller;      // the very first time nothing has to be opened again
+          worker.addEventListener('controllerchange', () => { if (had) { fresh = true; if (quiet()) location.reload(); } had = true; });
+          kept = await worker.register('sw.js', { updateViaCache: 'none' });
+          const watch = w => w?.addEventListener('statechange', () => { showKept(); if (w.state === 'installed') update(); });
+          watch(kept.installing); kept.addEventListener('updatefound', () => watch(kept.installing));
+          navigator.storage?.persist?.().catch(() => {});      // please do not clear it
+        } else await kept.update();
+      } catch (e) { /* no network: go on */ }
+      showKept();
+      if (kept?.waiting && worker.controller && quiet()) kept.waiting.postMessage('go');
+    }
+    update(); setInterval(update, 300000);
+    for (const [on, t] of [[document, 'visibilitychange'], [window, 'online']]) on.addEventListener(t, update);
+  </script>
+  <script src="draw.js?v=b61b07b"></script>
+  <script src="scenes.js?v=b61b07b"></script>
+  <script src="app.js?v=b61b07b"></script>
+</body>
+</html>
